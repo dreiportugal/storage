@@ -244,6 +244,7 @@ export const limits = {
   filesPerCell: 20,
   importBytes: 10 * 1024 * 1024,
   importRows: 10_000,
+  importColumns: 200,
   name: 80,
   text: 1_000,
   note: 20_000,

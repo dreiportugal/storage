@@ -15,12 +15,17 @@ describe("env", () => {
     expect(() => getSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: url })).toThrow(
       /both Supabase variables/,
     );
-    expect(() =>
+    const token = (role: string) =>
+      `header.${Buffer.from(JSON.stringify({ role })).toString("base64url")}.x`;
+    const withKey = (key: string) => () =>
       getSupabaseConfig({
         NEXT_PUBLIC_SUPABASE_URL: url,
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_x",
-      }),
-    ).toThrow(/secret key/);
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
+      });
+    expect(withKey("sb_secret_x")).toThrow(/secret key/);
+    expect(withKey(token("service_role"))).toThrow(/secret key/);
+    expect(withKey(token("anon"))()?.url).toBe(url);
+    expect(withKey("sb_publishable_x")()?.url).toBe(url);
   });
 
   it("names the invalid variable", () => {

@@ -11,12 +11,16 @@ import {
   DeleteIcon,
   EditIcon,
 } from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
+import { navTab, navTabList } from "@/components/nav-tabs";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { ruleQuery } from "@/core/alerts";
 import type { Notice, Reminder, Rule } from "@/core/types";
 import type { AlertData } from "@/data/store";
+import { PageHeader } from "@/features/workspace/page-header";
 import { useWorkspace } from "@/features/workspace/workspace-provider";
 import { cn } from "@/lib/utils";
 
@@ -43,85 +47,65 @@ export function AlertsView() {
   const current = tabs.find((tab) => tab.id === asked)?.id ?? "inbox";
 
   return (
-    <div className="w-full max-w-4xl p-6 md:p-10">
-      <div className="mb-4 flex min-h-9 flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Alerts</h1>
+    <>
+      <PageHeader title="Alerts">
         {/* An empty list offers the same button itself. */}
         {current === "rules" && data && data.rules.length > 0 && (
-          <Button onClick={() => editRule()}>
+          <Button size="sm" onClick={() => editRule()}>
             <AddIcon />
             New rule
           </Button>
         )}
         {current === "reminders" && data && data.reminders.length > 0 && (
-          <Button onClick={() => remind()}>
+          <Button size="sm" onClick={() => remind()}>
             <AddIcon />
             New reminder
           </Button>
         )}
-      </div>
-      <nav aria-label="Alerts" className="-ml-3 flex gap-1 pb-4">
+      </PageHeader>
+      <nav aria-label="Alerts" className={cn(navTabList, "px-2 md:px-4")}>
         {tabs.map((tab) => (
           <Link
             key={tab.id}
             href={tab.href}
             aria-current={tab.id === current ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center gap-2 rounded-md px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-              tab.id === current && "bg-accent font-medium",
-            )}
+            className={navTab(tab.id === current)}
           >
             {tab.label}
             {tab.id === "inbox" && unread > 0 && (
-              <span className="text-primary tabular-nums">
+              <Badge className="h-5 min-w-5 px-1.5 tabular-nums">
                 {unread.toLocaleString()}
                 <span className="sr-only"> unread</span>
-              </span>
+              </Badge>
             )}
           </Link>
         ))}
       </nav>
-      {data ? (
-        current === "inbox" ? (
-          <Inbox data={data} />
-        ) : current === "rules" ? (
-          <Rules rules={data.rules} />
+      <div className="w-full max-w-4xl p-4 md:p-6">
+        {data ? (
+          current === "inbox" ? (
+            <Inbox data={data} />
+          ) : current === "rules" ? (
+            <Rules rules={data.rules} />
+          ) : (
+            <Reminders reminders={data.reminders} />
+          )
+        ) : problem ? (
+          <div className="grid justify-items-start gap-3">
+            <p role="alert">Your alerts couldn&apos;t be loaded. {problem}</p>
+            <Button variant="outline" onClick={retry}>
+              Try again
+            </Button>
+          </div>
         ) : (
-          <Reminders reminders={data.reminders} />
-        )
-      ) : problem ? (
-        <div className="grid justify-items-start gap-3">
-          <p role="alert">Your alerts couldn&apos;t be loaded. {problem}</p>
-          <Button variant="outline" onClick={retry}>
-            Try again
-          </Button>
-        </div>
-      ) : (
-        <div role="status" className="space-y-2">
-          <span className="sr-only">Loading alerts</span>
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Empty({
-  title,
-  children,
-  action,
-}: {
-  title: string;
-  children: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border-2 border-dashed p-8">
-      <h2 className="font-semibold">{title}</h2>
-      <p className="max-w-prose text-sm text-muted-foreground">{children}</p>
-      {action}
-    </div>
+          <div role="status" className="space-y-2">
+            <span className="sr-only">Loading alerts</span>
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -171,7 +155,8 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
 
   if (notices.length === 0) {
     return rules.length === 0 ? (
-      <Empty
+      <EmptyState
+        Icon={BellIcon}
         title="Nothing needs your attention"
         action={
           <Button onClick={() => editRule()}>
@@ -182,12 +167,12 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
       >
         Create a rule to get an alert when a row needs a look, such as a number
         running low or a date coming up.
-      </Empty>
+      </EmptyState>
     ) : (
-      <Empty title="Nothing needs your attention">
+      <EmptyState Icon={BellIcon} title="Nothing needs your attention">
         When a row matches one of your rules, or a reminder is due, it shows up
         here.
-      </Empty>
+      </EmptyState>
     );
   }
   return (
@@ -202,7 +187,7 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
           Mark all as read
         </Button>
       )}
-      <ul className="divide-y border-y">
+      <ul className="divide-y overflow-hidden rounded-lg border">
         {notices.map((notice) => {
           const Icon = notice.reminderId ? AlarmIcon : BellIcon;
           const isNew = !notice.readAt;
@@ -214,7 +199,7 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
               <button
                 type="button"
                 onClick={() => openNotice(notice)}
-                className="flex min-w-0 flex-1 basis-60 items-start gap-3 rounded-md px-2 py-3 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-w-0 flex-1 basis-60 items-start gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <Icon
                   className={cn(
@@ -226,7 +211,7 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
                   <span
                     className={cn(
                       "block wrap-anywhere",
-                      isNew ? "font-semibold" : "text-muted-foreground",
+                      isNew ? "font-semibold" : "text-foreground",
                     )}
                   >
                     {isNew && <span className="sr-only">Unread: </span>}
@@ -244,7 +229,7 @@ function Inbox({ data: { notices, rules } }: { data: AlertData }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 max-sm:mb-2 max-sm:ml-7"
+                  className="mr-2 shrink-0 max-sm:mb-2 max-sm:ml-9"
                   aria-label={`Mark ${notice.title} as read`}
                   onClick={() => markRead([notice.id])}
                 >
@@ -274,7 +259,7 @@ function Item({
   onDelete: () => void;
 }) {
   return (
-    <li className="flex items-start gap-3 py-3">
+    <li className="flex items-start gap-3 px-4 py-3">
       {leading}
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-medium wrap-anywhere">{name}</p>
@@ -308,7 +293,8 @@ function Rules({ rules }: { rules: Rule[] }) {
 
   if (rules.length === 0) {
     return (
-      <Empty
+      <EmptyState
+        Icon={BellIcon}
         title="No rules yet"
         action={
           <Button onClick={() => editRule()}>
@@ -320,11 +306,11 @@ function Rules({ rules }: { rules: Rule[] }) {
         A rule watches one table and alerts you when a row starts to match your
         conditions, such as a number at or below a limit you choose, or a date
         that is near.
-      </Empty>
+      </EmptyState>
     );
   }
   return (
-    <ul className="divide-y border-y">
+    <ul className="divide-y overflow-hidden rounded-lg border">
       {rules.map((rule) => {
         const table = tables.find((item) => item.id === rule.tableId);
         // A deleted table can be restored, so its rules wait out of sight.
@@ -376,7 +362,8 @@ function Reminders({ reminders }: { reminders: Reminder[] }) {
 
   if (reminders.length === 0) {
     return (
-      <Empty
+      <EmptyState
+        Icon={AlarmIcon}
         title="No reminders yet"
         action={
           <Button onClick={() => remind()}>
@@ -387,7 +374,7 @@ function Reminders({ reminders }: { reminders: Reminder[] }) {
       >
         Set a reminder for anything, once or on repeat. To tie one to a row,
         open that row&apos;s options in its table.
-      </Empty>
+      </EmptyState>
     );
   }
 
@@ -399,7 +386,7 @@ function Reminders({ reminders }: { reminders: Reminder[] }) {
       return (
         <Link
           href={`/app/tables/${table.id}?row=${rowId}`}
-          className="rounded-sm wrap-anywhere text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-sm wrap-anywhere underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {name} in {table.name}
         </Link>
@@ -417,7 +404,7 @@ function Reminders({ reminders }: { reminders: Reminder[] }) {
     items.length > 0 && (
       <section>
         <h2 className="mb-2 font-medium">{title}</h2>
-        <ul className="divide-y border-y">
+        <ul className="divide-y overflow-hidden rounded-lg border">
           {items.map((item) => (
             <Item
               key={item.id}

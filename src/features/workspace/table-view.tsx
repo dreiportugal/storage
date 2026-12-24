@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import {
   AddIcon,
   BellIcon,
+  ColumnsIcon,
   DeleteIcon,
   EditIcon,
+  GridViewIcon,
   ImportIcon,
   MoreIcon,
 } from "@/components/icons";
@@ -43,6 +46,7 @@ import { useShell } from "./app-shell";
 import { BinIcon } from "./bin-icon";
 import { ColumnDialog } from "./column-dialog";
 import { GridView } from "./grid-view";
+import { PageHeader } from "./page-header";
 import { RowSheet } from "./row-sheet";
 import { TableDialog } from "./table-dialog";
 import { useRows } from "./use-rows";
@@ -66,15 +70,22 @@ export function TablePage() {
 
   if (!table) {
     return (
-      <div className="flex flex-1 flex-col items-start justify-center gap-3 p-6 md:p-10">
-        <h1 className="text-xl font-semibold tracking-tight">
-          This table isn&apos;t here
-        </h1>
-        <p>It may have been deleted, or the link is wrong.</p>
-        <Button asChild variant="outline">
-          <Link href="/app">Go to Home</Link>
-        </Button>
-      </div>
+      <>
+        <PageHeader title="Table not found" />
+        <div className="p-4 md:p-6">
+          <EmptyState
+            Icon={GridViewIcon}
+            title="This table isn't here"
+            action={
+              <Button asChild>
+                <Link href="/app">Go to Home</Link>
+              </Button>
+            }
+          >
+            It may have been deleted, or the link is wrong.
+          </EmptyState>
+        </div>
+      </>
     );
   }
   return <TableView key={table.id} table={table} />;
@@ -204,31 +215,19 @@ function TableView({ table }: { table: Table }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center gap-3 px-6 pt-6 pb-3 md:px-10 md:pt-8">
-        <BinIcon table={table} className="size-10 rounded-md" />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-semibold tracking-tight">
-            {table.name}
-          </h1>
-          <p
-            role="status"
-            className="text-sm text-muted-foreground tabular-nums"
-          >
-            {isNarrowed && rows && `${data.total.toLocaleString()} of `}
-            {count.toLocaleString()} {count === 1 ? "row" : "rows"}
-          </p>
-        </div>
+      <PageHeader title={table.name} icon={<BinIcon table={table} />}>
         {allColumns.length > 0 && (
           <>
             <Button
               variant="outline"
+              size="sm"
               className="max-sm:hidden"
               onClick={() => setDialog({ kind: "column" })}
             >
               <AddIcon />
               Add column
             </Button>
-            <Button onClick={() => void addRow()} disabled={!rows}>
+            <Button size="sm" onClick={() => void addRow()} disabled={!rows}>
               <AddIcon />
               Add row
             </Button>
@@ -236,7 +235,7 @@ function TableView({ table }: { table: Table }) {
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Table options">
+            <Button variant="ghost" size="icon-sm" aria-label="Table options">
               <MoreIcon />
             </Button>
           </DropdownMenuTrigger>
@@ -272,25 +271,29 @@ function TableView({ table }: { table: Table }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </header>
+      </PageHeader>
 
       {allColumns.length === 0 ? (
-        <div className="mx-6 mt-1 flex flex-col items-start gap-3 rounded-lg border-2 border-dashed p-8 md:mx-10">
-          <h2 className="font-semibold">What do you want to record?</h2>
-          <p className="max-w-prose text-sm text-muted-foreground">
+        <div className="p-4 md:p-6">
+          <EmptyState
+            Icon={ColumnsIcon}
+            title="What do you want to record?"
+            action={
+              <>
+                <Button onClick={() => setDialog({ kind: "column" })}>
+                  <AddIcon />
+                  Add your first column
+                </Button>
+                <Button variant="outline" onClick={() => importFile(table)}>
+                  <ImportIcon />
+                  Import from Excel or CSV
+                </Button>
+              </>
+            }
+          >
             Each column holds one detail, such as a name, a quantity or a due
             date. Add as many as you need, and change them any time.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setDialog({ kind: "column" })}>
-              <AddIcon />
-              Add your first column
-            </Button>
-            <Button variant="outline" onClick={() => importFile(table)}>
-              <ImportIcon />
-              Import from Excel or CSV
-            </Button>
-          </div>
+          </EmptyState>
         </div>
       ) : (
         <>
@@ -313,6 +316,9 @@ function TableView({ table }: { table: Table }) {
             onChange={configure}
             search={search}
             onSearch={setSearch}
+            status={`${
+              isNarrowed && rows ? `${data.total.toLocaleString()} of ` : ""
+            }${count.toLocaleString()} ${count === 1 ? "row" : "rows"}`}
             onSaveAsView={
               !view &&
               (config.filters.length > 0 ||
@@ -323,14 +329,14 @@ function TableView({ table }: { table: Table }) {
             }
           />
           {data.problem ? (
-            <div className="mx-6 grid justify-items-start gap-3 md:mx-10">
+            <div className="mx-4 grid justify-items-start gap-3 md:mx-6">
               <p role="alert">{data.problem}</p>
               <Button variant="outline" onClick={data.retry}>
                 Try again
               </Button>
             </div>
           ) : !rows ? (
-            <div role="status" className="mx-6 space-y-2 md:mx-10">
+            <div role="status" className="mx-4 space-y-2 md:mx-6">
               <span className="sr-only">Loading rows</span>
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
@@ -340,7 +346,8 @@ function TableView({ table }: { table: Table }) {
             <div
               aria-busy={data.updating}
               className={cn(
-                "min-h-0 flex-1 overflow-auto border-t pb-24",
+                // Tall enough to use when a short screen leaves little room.
+                "min-h-72 flex-1 scroll-pt-10 overflow-auto border-t pb-24",
                 data.updating && "opacity-60",
               )}
             >

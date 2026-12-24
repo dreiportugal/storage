@@ -222,7 +222,7 @@ function ChooseFile({
   return (
     <div className="grid gap-3">
       {/* The input covers the whole area, so files can also be dropped on it. */}
-      <label className="relative flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input px-4 py-10 text-center focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 hover:border-primary">
+      <label className="relative flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input px-4 py-10 text-center focus-within:border-ring focus-within:ring-2 focus-within:ring-ring hover:border-primary">
         <UploadIcon className="size-7 text-muted-foreground" />
         <span className="font-medium">
           {busy ? "Reading the file" : "Choose a file, or drop it here"}

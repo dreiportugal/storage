@@ -117,7 +117,7 @@ function TableForm({ table, onDone }: { table?: Table; onDone: () => void }) {
                   onChange={() => setIcon(option)}
                   className="peer sr-only"
                 />
-                <span className="grid h-10 place-items-center rounded-md text-muted-foreground peer-checked:bg-bin-soft peer-checked:text-bin peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:text-foreground">
+                <span className="grid h-10 place-items-center rounded-md text-muted-foreground peer-checked:bg-bin-soft peer-checked:text-bin peer-checked:ring-1 peer-checked:ring-bin peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:text-foreground">
                   <Icon className="size-5" />
                 </span>
                 <span className="sr-only">{option}</span>

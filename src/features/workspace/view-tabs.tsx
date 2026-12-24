@@ -8,6 +8,7 @@ import {
   DeleteIcon,
   EditIcon,
 } from "@/components/icons";
+import { navTab, navTabList } from "@/components/nav-tabs";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,9 +20,6 @@ import type { View } from "@/core/types";
 import { cn } from "@/lib/utils";
 
 import { viewTypeInfo } from "./view-types";
-
-const tab =
-  "flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
 
 /** "All rows" is always there and can't be renamed or deleted. */
 export function ViewTabs({
@@ -51,35 +49,29 @@ export function ViewTabs({
     <nav
       ref={nav}
       aria-label="Views"
-      className="flex items-center gap-1 overflow-x-auto px-6 py-1 md:px-10"
+      className={cn(navTabList, "shrink-0 px-2 md:px-4")}
     >
       <button
         type="button"
         aria-current={current ? undefined : "page"}
         onClick={() => onSelect(null)}
-        className={cn(tab, "-ml-3", !current && "bg-accent font-medium")}
+        className={navTab(!current)}
       >
-        <AllIcon className="size-4 text-muted-foreground" />
+        <AllIcon className="size-4" />
         All rows
       </button>
       {views.map((view) => {
         const { Icon } = viewTypeInfo[view.type];
         const isCurrent = view.id === current?.id;
         return (
-          <div
-            key={view.id}
-            className={cn(
-              "flex shrink-0 items-center rounded-md",
-              isCurrent && "bg-accent",
-            )}
-          >
+          <div key={view.id} className="flex shrink-0 items-center">
             <button
               type="button"
               aria-current={isCurrent ? "page" : undefined}
               onClick={() => onSelect(view.id)}
-              className={cn(tab, isCurrent && "pr-1 font-medium")}
+              className={navTab(isCurrent)}
             >
-              <Icon className="size-4 text-muted-foreground" />
+              <Icon className="size-4" />
               <span className="max-w-40 truncate">{view.name}</span>
             </button>
             {isCurrent && (

@@ -10,6 +10,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Inlined into the build output, so it must be set at build time.
 ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ARG DEPLOYMENT_VERSION
 RUN pnpm build
 

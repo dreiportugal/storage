@@ -1,0 +1,58 @@
+/**
+ * Every icon the interface uses, from the Solar set by 480 Design (CC BY 4.0).
+ * Import icons from here so the set can be changed in one place.
+ */
+export { CheckIcon } from "@solar-icons/react/linear/check";
+export { CloseIcon } from "@solar-icons/react/linear/close";
+export { AltArrowRightIcon as ChevronRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+export { AltArrowDownIcon as ChevronDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
+export { AltArrowUpIcon as ChevronUpIcon } from "@solar-icons/react/linear/alt-arrow-up";
+export { RecordIcon as DotIcon } from "@solar-icons/react/linear/record";
+export { CheckCircleIcon as SuccessIcon } from "@solar-icons/react/linear/check-circle";
+export { InfoCircleIcon as InfoIcon } from "@solar-icons/react/linear/info-circle";
+export { RefreshIcon as LoaderIcon } from "@solar-icons/react/linear/refresh";
+export { DangerCircleIcon as ErrorIcon } from "@solar-icons/react/linear/danger-circle";
+export { DangerTriangleIcon as WarningIcon } from "@solar-icons/react/linear/danger-triangle";
+export { AddIcon } from "@solar-icons/react/linear/add";
+export { MenuDotsIcon as MoreIcon } from "@solar-icons/react/linear/menu-dots";
+export { PenIcon as EditIcon } from "@solar-icons/react/linear/pen";
+export { TrashBinTrashIcon as DeleteIcon } from "@solar-icons/react/linear/trash-bin-trash";
+export { CopyIcon } from "@solar-icons/react/linear/copy";
+export { Home2Icon as HomeIcon } from "@solar-icons/react/linear/home-2";
+export { SettingsIcon } from "@solar-icons/react/linear/settings";
+export { Logout2Icon as LogoutIcon } from "@solar-icons/react/linear/logout-2";
+export { HamburgerMenuIcon as MenuIcon } from "@solar-icons/react/linear/hamburger-menu";
+export { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
+export { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
+export { MaximizeSquareMinimalisticIcon as OpenIcon } from "@solar-icons/react/linear/maximize-square-minimalistic";
+export { SquareShareLineIcon as ExternalIcon } from "@solar-icons/react/linear/square-share-line";
+export { Sun2Icon as SunIcon } from "@solar-icons/react/linear/sun-2";
+export { MoonIcon } from "@solar-icons/react/linear/moon";
+export { MonitorIcon } from "@solar-icons/react/linear/monitor";
+export { TextFieldIcon as TextTypeIcon } from "@solar-icons/react/linear/text-field";
+export { NotesIcon as NoteTypeIcon } from "@solar-icons/react/linear/notes";
+export { HashtagIcon as NumberTypeIcon } from "@solar-icons/react/linear/hashtag";
+export { DollarIcon as CurrencyTypeIcon } from "@solar-icons/react/linear/dollar";
+export { CalendarIcon as DateTypeIcon } from "@solar-icons/react/linear/calendar";
+export { TagIcon as SelectTypeIcon } from "@solar-icons/react/linear/tag";
+export { CheckSquareIcon as CheckboxTypeIcon } from "@solar-icons/react/linear/check-square";
+export { LinkMinimalistic2Icon as UrlTypeIcon } from "@solar-icons/react/linear/link-minimalistic-2";
+export { FilterIcon } from "@solar-icons/react/linear/filter";
+export { SortVerticalIcon as SortIcon } from "@solar-icons/react/linear/sort-vertical";
+export { MagnifierIcon as SearchIcon } from "@solar-icons/react/linear/magnifier";
+export { EyeIcon as ColumnsIcon } from "@solar-icons/react/linear/eye";
+export { TableIcon as GridViewIcon } from "@solar-icons/react/linear/table";
+export { GalleryWideIcon as CardsViewIcon } from "@solar-icons/react/linear/gallery-wide";
+export { KanbanIcon as BoardViewIcon } from "@solar-icons/react/linear/kanban";
+export { CalendarIcon as CalendarViewIcon } from "@solar-icons/react/linear/calendar";
+export { UploadMinimalisticIcon as UploadIcon } from "@solar-icons/react/linear/upload-minimalistic";
+export { DownloadMinimalisticIcon as DownloadIcon } from "@solar-icons/react/linear/download-minimalistic";
+export { FileIcon } from "@solar-icons/react/linear/file";
+export { PaperclipIcon as FileTypeIcon } from "@solar-icons/react/linear/paperclip";
+export { AltArrowLeftIcon as ChevronLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+export { LinkRoundAngleIcon as LinkTypeIcon } from "@solar-icons/react/linear/link-round-angle";
+export { CalculatorMinimalisticIcon as FormulaTypeIcon } from "@solar-icons/react/linear/calculator-minimalistic";
+export { CursorSquareIcon as ButtonTypeIcon } from "@solar-icons/react/linear/cursor-square";
+export { BellIcon } from "@solar-icons/react/linear/bell";
+export { AlarmIcon } from "@solar-icons/react/linear/alarm";
+export { ImportIcon } from "@solar-icons/react/linear/import";

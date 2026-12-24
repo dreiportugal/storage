@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { getSupabaseConfig } from "./src/lib/env";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -8,6 +9,8 @@ const nextConfig: NextConfig = {
   // Enables version-skew protection during rolling deployments.
   deploymentId: process.env.DEPLOYMENT_VERSION || undefined,
   poweredByHeader: false,
+  // Keeps the development badge off the sidebar.
+  devIndicators: { position: "bottom-right" },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -18,11 +21,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // The product website will live at "/". Until then, open the app.
+    return [{ source: "/", destination: "/app", permanent: false }];
+  },
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders(process.env.NODE_ENV === "development"),
+        headers: securityHeaders(
+          process.env.NODE_ENV === "development",
+          getSupabaseConfig()?.url,
+        ),
       },
     ];
   },

@@ -3,12 +3,14 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabaseConfig } from "@/lib/env";
+import { loginReturnCookie, loginReturnPath } from "@/lib/login-return";
 import { safeAppPath } from "@/lib/safe-path";
 
-/** Where links in confirmation and password emails land. */
+/** Where links in emails land, and where Google sends people back to. */
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const isRecovery = request.nextUrl.searchParams.get("flow") === "recovery";
+  const flow = request.nextUrl.searchParams.get("flow");
+  const isGoogle = flow === "google";
   const config = getSupabaseConfig();
 
   if (config && code) {
@@ -25,13 +27,17 @@ export async function GET(request: NextRequest) {
     });
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const returnTo = isGoogle ? store.get(loginReturnCookie)?.value : null;
+      store.delete({ name: loginReturnCookie, path: loginReturnPath });
       return NextResponse.redirect(
         new URL(
-          isRecovery ? "/reset-password" : safeAppPath(null),
+          flow === "recovery" ? "/reset-password" : safeAppPath(returnTo),
           request.url,
         ),
       );
     }
   }
-  return NextResponse.redirect(new URL("/login?problem=link", request.url));
+  return NextResponse.redirect(
+    new URL(`/login?problem=${isGoogle ? "google" : "link"}`, request.url),
+  );
 }

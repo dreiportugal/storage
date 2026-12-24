@@ -32,6 +32,8 @@ const publicSchema = z
       // Everyone can read this value, so refuse the key that skips access rules.
       z.string().refine((key) => !isSecretKey(key), "This is a secret key"),
     ),
+    // Shows "Continue with Google". Google must be set up in Supabase first.
+    NEXT_PUBLIC_GOOGLE_LOGIN: optional(z.enum(["true", "false"])),
   })
   .refine(
     (env) =>
@@ -67,6 +69,7 @@ export function getPublicEnv(
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_GOOGLE_LOGIN: process.env.NEXT_PUBLIC_GOOGLE_LOGIN,
   },
 ) {
   return parse(publicSchema, source);

@@ -44,6 +44,18 @@ For a live site, put its address in `supabase/config.jsonc` in place of `http://
 
 The migrations also create a private `files` storage bucket for uploads. Row-level security, in the migrations whose names end in `access` or `access_rules`, decides who can read or change data and files. `supabase/tests/` checks those rules against an in-process PostgreSQL as part of `pnpm test`.
 
+### Logging in with Google
+
+This covers Gmail and Google Workspace accounts. Set up Supabase first.
+
+1. In Supabase, open Authentication > Providers > Google and copy the callback URL shown there.
+2. In [Google Auth Platform > Clients](https://console.cloud.google.com/auth/clients), create an OAuth client ID of type "Web application". Add `http://localhost:3000` (and your live address) as an authorized JavaScript origin, and the copied URL as an authorized redirect URI.
+3. Back in Supabase, turn Google on and paste the client ID and client secret. The secret belongs only there, never in this project's files.
+4. Run `pnpm supabase config push` again, so that Supabase accepts the return address.
+5. Set `NEXT_PUBLIC_GOOGLE_LOGIN=true` in `.env.local`, restart `pnpm dev`, and run `pnpm supabase:check`.
+
+Google's screen names the `supabase.co` address of your project until you set up a custom domain there.
+
 ## Alerts and reminders
 
 Alert rules and reminders are checked by the app while it is open: when it loads, after changes, and every minute. Anything that came due while it was closed appears in the inbox the next time it is opened. Nothing is sent by email or push.
@@ -89,6 +101,7 @@ Unit tests sit next to the code they cover as `*.test.ts(x)`.
 | `NEXT_PUBLIC_SITE_URL`                 | Build   | `http://localhost:3000` |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Build   | unset                   |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Build   | unset                   |
+| `NEXT_PUBLIC_GOOGLE_LOGIN`             | Build   | unset                   |
 | `LOG_LEVEL`                            | Runtime | `info`                  |
 | `DEPLOYMENT_VERSION`                   | Build   | unset                   |
 

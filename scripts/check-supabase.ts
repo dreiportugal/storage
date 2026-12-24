@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import { getSupabaseConfig } from "../src/lib/env.ts";
+import { getPublicEnv, getSupabaseConfig } from "../src/lib/env.ts";
 
 type Result = { ok: boolean; text: string };
 const good = (text: string): Result => ({ ok: true, text });
@@ -28,7 +28,7 @@ export function appTables() {
 }
 
 export async function checkSupabase(
-  { url, key }: { url: string; key: string },
+  { url, key, google }: { url: string; key: string; google?: boolean },
   request: typeof fetch = fetch,
 ): Promise<Result[]> {
   const call = async (path: string, body?: object) => {
@@ -75,6 +75,18 @@ export async function checkSupabase(
           "New accounts don't have to confirm their email. Run: pnpm supabase config push",
         ),
   );
+
+  if (google) {
+    const external = settings.data.external as
+      Record<string, boolean> | undefined;
+    results.push(
+      external?.google
+        ? good("Google login is on")
+        : bad(
+            "Google login is off in Supabase. Turn it on under Authentication > Providers > Google.",
+          ),
+    );
+  }
 
   const checks = [
     ...appTables().map(async (name) => ({
@@ -128,7 +140,10 @@ export async function checkSupabase(
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const config = getSupabaseConfig();
   const results = config
-    ? await checkSupabase(config)
+    ? await checkSupabase({
+        ...config,
+        google: getPublicEnv().NEXT_PUBLIC_GOOGLE_LOGIN === "true",
+      })
     : [bad("Fill in the two Supabase lines in .env.local first")];
   for (const { ok, text } of results)
     console.log(`${ok ? "ok  " : "FAIL"} ${text}`);

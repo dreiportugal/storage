@@ -8,10 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSupabase } from "@/data/supabase-client";
+import { getPublicEnv } from "@/lib/env";
 import { openFresh } from "@/lib/open-fresh";
 import { safeAppPath } from "@/lib/safe-path";
 
+import { GoogleLogin, openGoogleLogin } from "./google-login";
+
 const minPassword = 8;
+const hasGoogle = getPublicEnv().NEXT_PUBLIC_GOOGLE_LOGIN === "true";
 const linkStyle =
   "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -167,20 +171,23 @@ function Sent({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Why /auth/callback sent the person back here. */
+const returnProblems: Record<string, string | undefined> = {
+  link: "That link has expired or was opened in a different browser. Log in, or ask for a new link.",
+  google: "You weren't logged in with Google. Try again, or use your email.",
+};
+
 export function LoginForm() {
   const params = useSearchParams();
   const { busy, problem, submit } = useSubmit();
-  const linkProblem =
-    params.get("problem") === "link"
-      ? "That link has expired or was opened in a different browser. Log in, or ask for a new link."
-      : null;
+  const returnProblem = returnProblems[params.get("problem") ?? ""] ?? null;
 
   return (
     <AuthForm
       title="Log in"
       action="Log in"
       busy={busy}
-      problem={problem ?? linkProblem}
+      problem={problem ?? returnProblem}
       onSubmit={async (data) => {
         const done = await submit(() =>
           getSupabase().auth.signInWithPassword({
@@ -199,6 +206,14 @@ export function LoginForm() {
         </>
       }
     >
+      {hasGoogle && (
+        <GoogleLogin
+          busy={busy}
+          onClick={() =>
+            void submit(() => openGoogleLogin(safeAppPath(params.get("next"))))
+          }
+        />
+      )}
       <EmailField />
       <Field
         label="Password"
@@ -258,6 +273,12 @@ export function SignupForm() {
         </>
       }
     >
+      {hasGoogle && (
+        <GoogleLogin
+          busy={busy}
+          onClick={() => void submit(() => openGoogleLogin("/app"))}
+        />
+      )}
       <EmailField />
       <NewPasswordField label="Password" />
     </AuthForm>

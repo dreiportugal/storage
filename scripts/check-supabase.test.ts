@@ -33,6 +33,25 @@ it("passes a project that is set up and closed", async () => {
   expect(await problems(answering())).toBe("");
 });
 
+it("checks Google login only when the app offers it", async () => {
+  const settings = (google: boolean) =>
+    answering({
+      "/auth/v1/settings": {
+        status: 200,
+        body: { mailer_autoconfirm: false, external: { google } },
+      },
+    });
+  const failed = async (request: typeof fetch) =>
+    (await checkSupabase({ ...project, google: true }, request)).filter(
+      ({ ok }) => !ok,
+    );
+  expect(await failed(settings(true))).toEqual([]);
+  expect((await failed(settings(false)))[0]?.text).toMatch(
+    /Google login is off/,
+  );
+  expect(await problems(settings(false))).toBe("");
+});
+
 it("says what is wrong", async () => {
   const table = "/rest/v1/data_rows";
   expect(

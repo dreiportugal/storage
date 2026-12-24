@@ -57,7 +57,7 @@ export function BoardView({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-6 py-4 md:px-10">
+    <div className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto p-4 md:px-6">
       {lanes.map((lane) => {
         const name = lane.choice?.label ?? `No ${group.name}`;
         return (
@@ -80,7 +80,7 @@ export function BoardView({
               stopDragging();
             }}
             className={cn(
-              "flex w-72 shrink-0 flex-col gap-2 rounded-md bg-muted p-2",
+              "flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-muted p-2",
               dragged && target === lane.id && "ring-2 ring-ring",
             )}
           >
@@ -115,7 +115,7 @@ export function BoardView({
                     onDragEnd={stopDragging}
                     onClick={() => onOpenRow(row.id)}
                     className={cn(
-                      "grid w-full gap-2 rounded-md border bg-card p-3 text-left outline-none hover:border-ring focus-visible:ring-2 focus-visible:ring-ring",
+                      "grid w-full gap-2 rounded-lg border bg-card p-3 text-left shadow-xs transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
                       dragged?.id === row.id && "opacity-50",
                     )}
                   >

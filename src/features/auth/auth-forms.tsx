@@ -13,7 +13,7 @@ import { safeAppPath } from "@/lib/safe-path";
 
 const minPassword = 8;
 const linkStyle =
-  "rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 type Failure = { code?: string; message: string; status?: number };
 
@@ -81,13 +81,13 @@ function AuthForm({
     <form
       // Credentials must never end up in the address bar if scripts fail.
       method="post"
-      className="grid gap-4"
+      className="grid gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit(new FormData(event.currentTarget));
       }}
     >
-      <div className="grid gap-1">
+      <div className="grid gap-1.5 text-center">
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         {description && (
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -100,7 +100,11 @@ function AuthForm({
       <Button type="submit" disabled={busy}>
         {action}
       </Button>
-      {footer && <div className="text-sm text-muted-foreground">{footer}</div>}
+      {footer && (
+        <div className="text-center text-sm text-muted-foreground">
+          {footer}
+        </div>
+      )}
     </form>
   );
 }
@@ -149,7 +153,7 @@ const callback = (query = "") =>
 
 function Sent({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role="status" className="grid gap-2">
+    <div role="status" className="grid gap-2 text-center">
       <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
       <p className="text-sm text-muted-foreground">{children}</p>
       <p className="mt-2 text-sm">

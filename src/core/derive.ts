@@ -5,7 +5,13 @@ import {
   parseFormula,
   type FormulaValue,
 } from "./formula";
-import type { CellValue, Column, Derived, Row } from "./types";
+import {
+  limits,
+  type CellValue,
+  type Column,
+  type Derived,
+  type Row,
+} from "./types";
 import { formatCell, isRealDate } from "./values";
 
 /** Shown in place of a formula that can't be worked out for a row. */
@@ -34,6 +40,9 @@ export function formatResult(
   );
 }
 
+/** How many formulas can build on each other. */
+const maxDepth = 50;
+
 type Parsed = ReturnType<typeof parseFormula>;
 
 /**
@@ -51,6 +60,8 @@ export function deriveRows(
     (column) => column.tableId,
   );
   const parsed = new Map<string, Parsed | null>();
+  // Formulas can use each other many times over, so each is worked out once.
+  const results = new Map<string, FormulaValue>();
 
   function read(row: Row, ref: string, trail: readonly string[]): FormulaValue {
     const [id, inner] = ref.split(".");
@@ -75,7 +86,9 @@ export function deriveRows(
     trail: readonly string[] = [],
   ): FormulaValue {
     const key = `${row.id}:${column.id}`;
-    if (trail.includes(key) || trail.length > 8) {
+    const known = results.get(key);
+    if (known !== undefined) return known;
+    if (trail.includes(key) || trail.length > maxDepth) {
       throw new FormulaError("This formula depends on itself.");
     }
     if (!parsed.has(column.id)) {
@@ -87,7 +100,12 @@ export function deriveRows(
     }
     const formula = parsed.get(column.id);
     if (!formula) throw new FormulaError("This formula can't be read.");
-    return evaluate(formula, (ref) => read(row, ref, [...trail, key]));
+    const value = evaluate(formula, (ref) => read(row, ref, [...trail, key]));
+    if (typeof value === "string" && value.length > limits.note) {
+      throw new FormulaError("Its result is too long.");
+    }
+    results.set(key, value);
+    return value;
   }
 
   function derive(row: Row, column: Column): Derived {

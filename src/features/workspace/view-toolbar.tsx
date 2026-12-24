@@ -8,6 +8,7 @@ import {
   SearchIcon,
   SortIcon,
 } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -32,6 +33,8 @@ type Props = {
   onChange: (patch: Partial<ViewConfig>) => void;
   search: string;
   onSearch: (search: string) => void;
+  /** How many rows are showing. */
+  status: string;
   /** Offered when "All rows" has settings that would otherwise be lost. */
   onSaveAsView?: () => void;
 };
@@ -43,6 +46,7 @@ export function ViewToolbar({
   onChange,
   search,
   onSearch,
+  status,
   onSaveAsView,
 }: Props) {
   const filterCount = activeFilters(config, columns).length;
@@ -53,8 +57,8 @@ export function ViewToolbar({
   const placedBy = viewTypeInfo[type].needs;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-6 pt-1 pb-3 md:px-10">
-      <div className="relative w-full sm:w-56">
+    <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:px-6">
+      <div className="relative w-full sm:w-64">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <DraftInput
           type="search"
@@ -106,10 +110,16 @@ export function ViewToolbar({
         </Panel>
       )}
       {onSaveAsView && (
-        <Button variant="link" size="sm" onClick={onSaveAsView}>
+        <Button variant="ghost" size="sm" onClick={onSaveAsView}>
           Save as view
         </Button>
       )}
+      <p
+        role="status"
+        className="ml-auto text-sm text-muted-foreground tabular-nums"
+      >
+        {status}
+      </p>
     </div>
   );
 }
@@ -131,12 +141,17 @@ function Panel({
         <Button
           variant="outline"
           size="sm"
-          className={cn(status && "border-primary text-primary")}
+          className={cn(!status && "border-dashed")}
         >
           <Icon />
           {label}
           {status && (
-            <span className="max-w-32 truncate font-normal">{status}</span>
+            <Badge
+              variant="secondary"
+              className="block max-w-32 truncate rounded-sm px-1.5 font-normal"
+            >
+              {status}
+            </Badge>
           )}
         </Button>
       </PopoverTrigger>

@@ -120,9 +120,12 @@ export function RowSheet({
           </SheetDescription>
         </SheetHeader>
         {row ? (
-          <div className="grid gap-4 px-4 pb-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-4 pb-8">
             {columns.map((column) => (
-              <div key={column.id} className="grid gap-1.5">
+              <div
+                key={column.id}
+                className="grid grid-cols-[minmax(0,1fr)] gap-1.5"
+              >
                 <span aria-hidden className="text-sm font-medium">
                   {column.name}
                 </span>

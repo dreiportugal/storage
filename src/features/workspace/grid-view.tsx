@@ -69,7 +69,7 @@ export function GridView({
     >
       <thead>
         <tr>
-          <th className="sticky top-0 z-10 w-12 border-r border-b bg-muted">
+          <th className="sticky top-0 z-10 w-12 border-r border-b bg-muted text-muted-foreground">
             <span className="sr-only">Row options</span>
           </th>
           {columns.map((column) => (
@@ -80,7 +80,7 @@ export function GridView({
               onEdit={() => onEditColumn(column)}
             />
           ))}
-          <th className="sticky top-0 z-10 w-full border-b bg-muted">
+          <th className="sticky top-0 z-10 w-full border-b bg-muted text-muted-foreground">
             <span className="sr-only">Empty space</span>
           </th>
         </tr>
@@ -88,7 +88,7 @@ export function GridView({
       <tbody>
         {rows.map((row, index) => (
           <tr key={row.id} data-row={row.id} className="group">
-            <td className="border-r border-b p-0 text-center">
+            <td className="border-r border-b p-0 text-center transition-colors group-hover:bg-muted/50">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -127,7 +127,7 @@ export function GridView({
             {columns.map((column) => (
               <td
                 key={column.id}
-                className="max-w-72 min-w-40 border-r border-b p-0 group-hover:bg-muted/60"
+                className="max-w-72 min-w-40 border-r border-b p-0 transition-colors group-hover:bg-muted/50"
               >
                 <Cell
                   row={row}
@@ -187,17 +187,17 @@ function ColumnHeader({
   return (
     <th
       scope="col"
-      className="sticky top-0 z-10 max-w-72 min-w-40 border-r border-b bg-muted p-0 text-left font-medium"
+      className="sticky top-0 z-10 max-w-72 min-w-40 border-r border-b bg-muted p-0 text-left font-medium text-muted-foreground"
     >
       <DropdownMenu>
         <DropdownMenuTrigger
           title={`${label} column`}
           className={cn(
-            "flex h-10 w-full items-center gap-2 px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            "flex h-10 w-full items-center gap-2 px-3 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
             isNumeric(column.type) && "justify-end",
           )}
         >
-          <Icon className="size-4 shrink-0 text-muted-foreground" />
+          <Icon className="size-4 shrink-0" />
           <span className="truncate">{column.name}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

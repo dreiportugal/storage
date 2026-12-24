@@ -75,7 +75,7 @@ export function CalendarView({
   );
 
   return (
-    <div className="px-6 py-4 md:px-10">
+    <div className="p-4 md:px-6">
       <div className="mb-3 flex items-center gap-1">
         <h2 aria-live="polite" className="mr-auto font-semibold">
           {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
@@ -105,7 +105,7 @@ export function CalendarView({
         </Button>
       </div>
 
-      <div className="hidden overflow-hidden rounded-md border md:block">
+      <div className="hidden overflow-hidden rounded-lg border md:block">
         <div className="grid grid-cols-7 border-b bg-muted text-xs text-muted-foreground">
           {days.slice(0, 7).map((day) => (
             <div key={day} className="px-2 py-1.5">
@@ -153,7 +153,7 @@ export function CalendarView({
                     type="button"
                     aria-expanded={unfolded === day}
                     onClick={() => setUnfolded(unfolded === day ? null : day)}
-                    className="rounded-sm px-2 text-left text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-sm px-2 py-1 text-left text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {unfolded === day
                       ? "Show fewer"
@@ -179,7 +179,7 @@ export function CalendarView({
                 <h3
                   className={cn(
                     "text-sm font-medium",
-                    day === today && "text-primary",
+                    day === today && "font-semibold",
                   )}
                 >
                   {formatDate(day, {

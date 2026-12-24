@@ -169,3 +169,23 @@ it("finds a reminder's next time, skipping missed ones", () => {
   expect(next(start, "monthly", start)).toEqual(at(2026, 2, 28));
   expect(next(start, "monthly", at(2026, 2, 28))).toEqual(at(2026, 3, 31));
 });
+
+it("works out formulas that reuse each other quickly, and caps long text", () => {
+  // Without remembering results this would take 8 to the power of 20 steps.
+  const chain = (first: string, join: string) => [
+    column("f0", "chain", "formula", { formula: first }),
+    ...Array.from({ length: 20 }, (_, n) =>
+      column(`f${n + 1}`, "chain", "formula", {
+        formula: Array(8).fill(`{f${n}}`).join(join),
+      }),
+    ),
+  ];
+  const last = (all: Column[]) =>
+    // Starts from the last one, the worst order.
+    cellText(
+      deriveRows([row("r", "chain", {})], all.toReversed(), new Map())[0]!,
+      all.at(-1)!,
+    );
+  expect(last(chain("0", " + "))).toBe("0");
+  expect(last(chain('"word"', " & "))).toBe("Can't calculate");
+});

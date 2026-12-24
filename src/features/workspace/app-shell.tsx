@@ -6,6 +6,7 @@ import {
   createContext,
   Suspense,
   use,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -16,25 +17,31 @@ import {
   AddIcon,
   BellIcon,
   HomeIcon,
-  MenuIcon,
   SearchIcon,
   SettingsIcon,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Kbd } from "@/components/ui/kbd";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import { byPosition } from "@/core/position";
 import type { Table } from "@/core/types";
 import { useAlerts } from "@/features/alerts/alerts-provider";
 import { ImportDialog } from "@/features/import/import-dialog";
 import { SearchDialog } from "@/features/search/search-dialog";
-import { cn } from "@/lib/utils";
 
 import { BinIcon } from "./bin-icon";
 import { TableDialog } from "./table-dialog";
@@ -58,118 +65,154 @@ export function useShell() {
   return value;
 }
 
-function NavLink({
-  href,
-  current,
-  onNavigate,
-  children,
-}: {
-  href: string;
-  current: boolean;
-  onNavigate?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      onNavigate={onNavigate}
-      aria-current={current ? "page" : undefined}
-      className={cn(
-        "flex h-9 items-center gap-2.5 rounded-md px-2 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-        current && "bg-accent font-medium",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
+/** A table's icon keeps its size when the sidebar shrinks to icons. */
+const tableButton =
+  "pl-1.5 group-data-[collapsible=icon]:p-1! [&>span:last-child]:truncate";
 
 function Navigation({
   pathname,
-  onNavigate,
   onCreate,
   onSearch,
 }: {
   pathname: string | null;
-  onNavigate?: () => void;
   onCreate: () => void;
   onSearch: () => void;
 }) {
   const { workspace, tables, store } = useWorkspace();
   const { unread } = useAlerts();
+  const { setOpenMobile } = useSidebar();
+  const closeMenu = () => setOpenMobile(false);
   const link = (href: string) => ({
     href,
-    current: pathname === href,
-    onNavigate,
+    onNavigate: closeMenu,
+    "aria-current": pathname === href ? ("page" as const) : undefined,
   });
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <p className="truncate px-5 pt-5 pb-3 font-semibold tracking-tight">
-        {workspace.name}
-      </p>
-      <nav
-        aria-label="Main"
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3"
-      >
-        <NavLink {...link("/app")}>
-          <HomeIcon className="mx-0.5 size-5 text-muted-foreground" />
-          Home
-        </NavLink>
-        <NavLink {...link("/app/alerts")}>
-          <BellIcon className="mx-0.5 size-5 text-muted-foreground" />
-          Alerts
-          {unread > 0 && (
-            <span className="ml-auto rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums">
-              {unread > 99 ? "99+" : unread}
-              <span className="sr-only"> unread</span>
-            </span>
-          )}
-        </NavLink>
-        <button
-          type="button"
-          onClick={onSearch}
-          className="flex h-9 items-center gap-2.5 rounded-md px-2 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <SearchIcon className="mx-0.5 size-5 text-muted-foreground" />
-          Search
-          <kbd className="ml-auto font-sans text-xs text-muted-foreground max-md:hidden">
-            Ctrl K
-          </kbd>
-        </button>
-        <div className="mt-5 mb-1 flex items-center justify-between pl-2">
-          <h2 className="text-xs font-medium text-muted-foreground">Tables</h2>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="New table"
-            onClick={onCreate}
+    <>
+      <SidebarHeader>
+        <div className="flex h-10 items-center gap-2 px-1 group-data-[collapsible=icon]:px-0">
+          <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
           >
-            <AddIcon />
-          </Button>
-        </div>
-        <ul className="space-y-0.5 pb-4">
-          {tables.toSorted(byPosition).map((table) => (
-            <li key={table.id}>
-              <NavLink {...link(`/app/tables/${table.id}`)}>
-                <BinIcon table={table} />
-                <span className="truncate">{table.name}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="border-t p-3">
-        <NavLink {...link("/app/settings")}>
-          <SettingsIcon className="mx-0.5 size-5 text-muted-foreground" />
-          Settings
-        </NavLink>
-        {store.kind === "browser" && (
-          <p className="px-2 pt-2 text-xs text-muted-foreground">
-            Saved in this browser only. Clearing its data erases your tables.
+            {[...workspace.name][0]?.toUpperCase()}
+          </span>
+          <p className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">
+            {workspace.name}
           </p>
-        )}
-      </div>
-    </div>
+        </div>
+      </SidebarHeader>
+      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
+        {/* Many tables must stay reachable when only their icons show. */}
+        <SidebarContent className="group-data-[collapsible=icon]:[scrollbar-width:none] group-data-[collapsible=icon]:overflow-y-auto">
+          <SidebarGroup>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  variant="outline"
+                  tooltip="Search"
+                  className="mb-1 text-muted-foreground"
+                  onClick={() => {
+                    closeMenu();
+                    onSearch();
+                  }}
+                >
+                  <SearchIcon />
+                  <span className="flex-1">Search</span>
+                  <Kbd className="max-md:hidden">Ctrl K</Kbd>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Home"
+                  isActive={pathname === "/app"}
+                >
+                  <Link {...link("/app")}>
+                    <HomeIcon />
+                    <span>Home</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Alerts"
+                  isActive={pathname === "/app/alerts"}
+                >
+                  <Link {...link("/app/alerts")}>
+                    <BellIcon />
+                    <span className="flex-1">Alerts</span>
+                    {unread > 0 && (
+                      <Badge className="h-5 min-w-5 px-1.5 tabular-nums">
+                        {unread > 99 ? "99+" : unread}
+                        <span className="sr-only"> unread</span>
+                      </Badge>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel asChild>
+              <h2>Tables</h2>
+            </SidebarGroupLabel>
+            <SidebarGroupAction
+              aria-label="New table"
+              title="New table"
+              onClick={() => {
+                closeMenu();
+                onCreate();
+              }}
+            >
+              <AddIcon />
+            </SidebarGroupAction>
+            <SidebarMenu>
+              {tables.toSorted(byPosition).map((table) => {
+                const href = `/app/tables/${table.id}`;
+                return (
+                  <SidebarMenuItem key={table.id}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={table.name}
+                      isActive={pathname === href}
+                      className={tableButton}
+                    >
+                      <Link {...link(href)}>
+                        <BinIcon table={table} />
+                        <span>{table.name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip="Settings"
+                isActive={pathname === "/app/settings"}
+              >
+                <Link {...link("/app/settings")}>
+                  <SettingsIcon />
+                  <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          {store.kind === "browser" && (
+            <p className="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              Saved in this browser only. Clearing its data erases your tables.
+            </p>
+          )}
+        </SidebarFooter>
+      </nav>
+    </>
   );
 }
 
@@ -183,10 +226,30 @@ function CurrentNavigation(props: NavigationProps) {
   return <Navigation {...props} pathname={usePathname()} />;
 }
 
+const sidebarKey = "storage:sidebar";
+
+/** Remembers on this device whether the sidebar is open. */
+function useSidebarOpen() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(sidebarKey) !== "closed";
+    } catch {
+      return true;
+    }
+  });
+  const change = useCallback((next: boolean) => {
+    setOpen(next);
+    try {
+      localStorage.setItem(sidebarKey, next ? "open" : "closed");
+    } catch {
+      // Storage can be blocked; the choice then lasts until the page closes.
+    }
+  }, []);
+  return [open, change] as const;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { workspace } = useWorkspace();
-  const { unread } = useAlerts();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useSidebarOpen();
   const [creating, setCreating] = useState(false);
   const [searching, setSearching] = useState(false);
   const [importing, setImporting] = useState<{
@@ -216,61 +279,22 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-  const navigation = (props: NavigationProps) => (
-    <Suspense fallback={<Navigation {...props} pathname={null} />}>
-      <CurrentNavigation {...props} />
-    </Suspense>
-  );
+  const navigation = { onCreate: actions.newTable, onSearch: actions.search };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:h-dvh md:flex-row">
-      <aside className="hidden w-60 shrink-0 border-r bg-sidebar md:block">
-        {navigation({ onCreate: actions.newTable, onSearch: actions.search })}
-      </aside>
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-sidebar px-3 md:hidden">
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon-lg" aria-label="Open menu">
-              <MenuIcon className="size-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="gap-0 bg-sidebar">
-            <SheetHeader className="sr-only">
-              <SheetTitle>Menu</SheetTitle>
-              <SheetDescription>Your tables and settings</SheetDescription>
-            </SheetHeader>
-            {navigation({
-              onNavigate: () => setMenuOpen(false),
-              onCreate: () => {
-                setMenuOpen(false);
-                setCreating(true);
-              },
-              onSearch: () => {
-                setMenuOpen(false);
-                setSearching(true);
-              },
-            })}
-          </SheetContent>
-        </Sheet>
-        <span className="truncate font-semibold tracking-tight">
-          {workspace.name}
-        </span>
-        <Button asChild variant="ghost" size="icon-lg" className="ml-auto">
-          <Link
-            href="/app/alerts"
-            aria-label={unread > 0 ? `Alerts, ${unread} unread` : "Alerts"}
-            className="relative"
-          >
-            <BellIcon className="size-5" />
-            {unread > 0 && (
-              <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" />
-            )}
-          </Link>
-        </Button>
-      </header>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col md:overflow-y-auto">
+    <SidebarProvider
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
+      className="h-svh"
+    >
+      <Sidebar variant="inset" collapsible="icon">
+        <Suspense fallback={<Navigation {...navigation} pathname={null} />}>
+          <CurrentNavigation {...navigation} />
+        </Suspense>
+      </Sidebar>
+      <SidebarInset className="min-h-0 min-w-0 scroll-pt-14 overflow-y-auto">
         <ShellContext value={actions}>{children}</ShellContext>
-      </main>
+      </SidebarInset>
       <TableDialog open={creating} onOpenChange={setCreating} />
       <ImportDialog
         open={importing.open}
@@ -278,6 +302,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         onOpenChange={(open) => setImporting((now) => ({ ...now, open }))}
       />
       <SearchDialog open={searching} onOpenChange={setSearching} />
-    </div>
+    </SidebarProvider>
   );
 }

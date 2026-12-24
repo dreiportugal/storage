@@ -85,5 +85,14 @@ export async function readSpreadsheet(file: File): Promise<Sheet[]> {
   if (filled.length === 0) {
     throw new ImportFileError("This file is empty.");
   }
+  if (
+    filled.some(({ rows }) =>
+      rows.some(({ cells }) => cells.length > limits.importColumns),
+    )
+  ) {
+    throw new ImportFileError(
+      `This file has more than ${limits.importColumns} columns. Remove the ones you don't need, then import it again.`,
+    );
+  }
   return filled;
 }

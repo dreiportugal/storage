@@ -215,7 +215,7 @@ function ColumnForm({
       {!column && (
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Type</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2 min-[25rem]:grid-cols-2">
             {typeOrder.map((option) => {
               const { label, hint, Icon } = columnTypeInfo[option];
               return (

@@ -106,6 +106,9 @@ it("explains files it can't import", async () => {
   await reading("old.xls", "x").toThrow(/save it as \.xlsx/);
   await reading("photo.png", "x").toThrow(/Excel \(\.xlsx\) or CSV/);
   await reading("a.csv", " \n\n").toThrow(/empty/);
+  await reading("a.csv", "x,".repeat(limits.importColumns) + "x").toThrow(
+    /more than 200 columns/,
+  );
   await reading("a.xlsx", "not a zip").toThrow(/can't be read/);
   await reading("a.csv", new Uint8Array(limits.importBytes + 1)).toThrow(
     /10 MB/,

@@ -56,3 +56,4 @@ export { CursorSquareIcon as ButtonTypeIcon } from "@solar-icons/react/linear/cu
 export { BellIcon } from "@solar-icons/react/linear/bell";
 export { AlarmIcon } from "@solar-icons/react/linear/alarm";
 export { ImportIcon } from "@solar-icons/react/linear/import";
+export { SidebarMinimalisticIcon as SidebarIcon } from "@solar-icons/react/linear/sidebar-minimalistic";

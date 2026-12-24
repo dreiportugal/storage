@@ -1,16 +1,21 @@
 import type { ReactNode } from "react";
 
+import { GridViewIcon } from "@/components/icons";
+import { Card, CardContent } from "@/components/ui/card";
 import { siteConfig } from "@/lib/site";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col justify-center bg-muted px-4 py-12">
-      <div className="mx-auto w-full max-w-sm">
-        <p className="mb-6 text-lg font-semibold tracking-tight text-primary">
-          {siteConfig.name}
-        </p>
-        <div className="rounded-lg border bg-card p-6">{children}</div>
-      </div>
+    <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-6 bg-muted p-4 md:p-10">
+      <p className="flex items-center gap-2 font-semibold">
+        <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
+          <GridViewIcon className="size-4" />
+        </span>
+        {siteConfig.name}
+      </p>
+      <Card className="w-full max-w-sm">
+        <CardContent>{children}</CardContent>
+      </Card>
     </main>
   );
 }

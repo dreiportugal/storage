@@ -41,7 +41,7 @@ export function LinkCell({
         {text && (
           <span
             className={cn(
-              "text-primary",
+              "underline decoration-muted-foreground/60 underline-offset-4",
               expanded ? "wrap-anywhere" : "truncate",
             )}
           >

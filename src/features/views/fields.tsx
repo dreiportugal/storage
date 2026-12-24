@@ -55,7 +55,7 @@ export function FieldList({
 /** Shown when a layout's column was never picked or has been deleted. */
 export function MissingColumn({ children }: { children: ReactNode }) {
   return (
-    <p className="mx-6 rounded-lg border-2 border-dashed p-8 text-sm text-muted-foreground md:mx-10">
+    <p className="m-4 rounded-lg border border-dashed p-8 text-sm text-muted-foreground md:mx-6">
       {children}
     </p>
   );

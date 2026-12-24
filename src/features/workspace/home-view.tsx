@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 
-import { AddIcon, ImportIcon } from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
+import { AddIcon, GridViewIcon, ImportIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { tableIcons } from "@/components/table-icons";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { byPosition } from "@/core/position";
 import type { Table } from "@/core/types";
 
 import { useShell } from "./app-shell";
+import { BinIcon } from "./bin-icon";
+import { PageHeader } from "./page-header";
 import { useWorkspace } from "./workspace-provider";
 
 const plural = (count: number, one: string) =>
   `${count.toLocaleString()} ${one}${count === 1 ? "" : "s"}`;
 
-/** One place on the shelf. The boards join up because cells have no gap. */
-const slot = "border-b-8 border-border px-2 pt-6 sm:px-3";
-const front =
-  "flex h-36 w-full flex-col rounded-t-sm outline-none focus-visible:ring-3 focus-visible:ring-ring";
-
-function Bin({
+function TableCard({
   table,
   rows,
   columns,
@@ -28,72 +31,93 @@ function Bin({
   rows: number;
   columns: number;
 }) {
-  const Icon = tableIcons[table.icon] ?? tableIcons.box;
   return (
     <Link
       href={`/app/tables/${table.id}`}
-      data-bin={table.color}
-      className={`${front} group bg-bin-soft`}
+      className="group block rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      {/* The bin's rim, slightly wider than its front. */}
-      <span className="-mx-1 h-3 shrink-0 rounded-sm bg-bin" />
-      <span className="flex min-h-0 flex-1 flex-col justify-between p-3">
-        <span className="flex items-center gap-2 rounded-sm bg-card px-2.5 py-2 text-card-foreground">
-          <Icon className="size-5 shrink-0 text-bin" />
-          <span className="truncate text-sm font-semibold group-hover:underline group-hover:underline-offset-4">
-            {table.name}
-          </span>
-        </span>
-        <span className="text-xs text-bin tabular-nums">
-          {plural(rows, "row")}, {plural(columns, "column")}
-        </span>
-      </span>
+      <Card className="gap-4 py-5 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+        <CardHeader className="gap-1 px-5">
+          <BinIcon table={table} className="mb-3 size-10 rounded-lg" />
+          <CardTitle className="truncate leading-snug">{table.name}</CardTitle>
+          <CardDescription className="tabular-nums">
+            {plural(rows, "row")}, {plural(columns, "column")}
+          </CardDescription>
+        </CardHeader>
+      </Card>
     </Link>
   );
 }
 
 export function HomeView() {
-  const { workspace, tables, columns, rowCounts } = useWorkspace();
+  const { tables, columns, rowCounts } = useWorkspace();
   const { newTable, importFile } = useShell();
+  const isEmpty = tables.length === 0;
 
   return (
-    <div className="w-full max-w-6xl p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {workspace.name}
-      </h1>
-      <p className="mt-1 max-w-prose text-muted-foreground">
-        {tables.length === 0
-          ? "Nothing stored yet. Make a table for whatever you want to keep track of, then add the columns it needs."
-          : "Open a table, or add another one."}
-      </p>
-
-      <ul className="mt-4 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
-        {tables.toSorted(byPosition).map((table) => (
-          <li key={table.id} className={slot}>
-            <Bin
-              table={table}
-              rows={rowCounts[table.id] ?? 0}
-              columns={
-                columns.filter((column) => column.tableId === table.id).length
-              }
-            />
-          </li>
-        ))}
-        <li className={slot}>
-          <button
-            type="button"
-            onClick={newTable}
-            className={`${front} items-center justify-center gap-2 border-2 border-b-0 border-dashed border-input text-sm font-medium text-muted-foreground hover:border-primary hover:text-primary`}
+    <>
+      <PageHeader title="Home">
+        {/* An empty workspace offers the same buttons in the page itself. */}
+        {!isEmpty && (
+          <>
+            <Button variant="outline" size="sm" onClick={() => importFile()}>
+              <ImportIcon />
+              <span className="max-sm:sr-only">Import from Excel or CSV</span>
+            </Button>
+            <Button size="sm" onClick={newTable}>
+              <AddIcon />
+              New table
+            </Button>
+          </>
+        )}
+      </PageHeader>
+      <div className="w-full max-w-7xl flex-1 p-4 md:p-6">
+        {isEmpty ? (
+          <EmptyState
+            Icon={GridViewIcon}
+            title="Create your first table"
+            action={
+              <>
+                <Button onClick={newTable}>
+                  <AddIcon />
+                  New table
+                </Button>
+                <Button variant="outline" onClick={() => importFile()}>
+                  <ImportIcon />
+                  Import from Excel or CSV
+                </Button>
+              </>
+            }
           >
-            <AddIcon className="size-6" />
-            New table
-          </button>
-        </li>
-      </ul>
-      <Button variant="outline" className="mt-8" onClick={() => importFile()}>
-        <ImportIcon />
-        Import from Excel or CSV
-      </Button>
-    </div>
+            Make a table for whatever you want to keep track of, then add the
+            columns it needs.
+          </EmptyState>
+        ) : (
+          <section>
+            <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+              Your tables
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
+              {tables.toSorted(byPosition).map((table, index) => (
+                <li
+                  key={table.id}
+                  className="animate-in duration-300 fade-in-0 fill-mode-backwards slide-in-from-bottom-2"
+                  style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
+                >
+                  <TableCard
+                    table={table}
+                    rows={rowCounts[table.id] ?? 0}
+                    columns={
+                      columns.filter((column) => column.tableId === table.id)
+                        .length
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
   );
 }

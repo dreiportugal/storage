@@ -11,15 +11,26 @@ const optional = <T extends z.ZodType>(schema: T) =>
     schema.optional(),
   );
 
+/** Covers today's secret keys and the older service_role tokens. */
+function isSecretKey(key: string) {
+  if (key.startsWith("sb_secret_")) return true;
+  const claims = key.split(".")[1];
+  if (!claims) return false;
+  try {
+    const text = atob(claims.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(text).role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
 const publicSchema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
     NEXT_PUBLIC_SUPABASE_URL: optional(z.url({ protocol: /^https?$/ })),
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional(
       // Everyone can read this value, so refuse the key that skips access rules.
-      z
-        .string()
-        .refine((key) => !key.startsWith("sb_secret_"), "This is a secret key"),
+      z.string().refine((key) => !isSecretKey(key), "This is a secret key"),
     ),
   })
   .refine(

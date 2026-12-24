@@ -34,7 +34,7 @@ const cellButton =
   "flex min-h-10 w-full min-w-0 items-center px-3 py-1.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 const cellEditor =
-  "block w-full bg-background px-3 py-2 text-sm ring-2 ring-ring outline-none ring-inset aria-invalid:ring-destructive";
+  "block w-full bg-background px-3 py-2 text-base md:text-sm ring-2 ring-ring outline-none ring-inset aria-invalid:ring-destructive";
 
 export function Cell({ row, column, ...rest }: Omit<CellProps, "value">) {
   const props = { ...rest, row, column, value: row.values[column.id] };

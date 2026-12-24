@@ -16,10 +16,31 @@ Open <http://localhost:3000>. With no Supabase project set up, there is no login
 
 ## Connecting Supabase
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Apply the files in `supabase/migrations/` in order, with `supabase db push` or by pasting each into the SQL editor.
-3. Under Authentication > URL Configuration, set the site URL and add `<site>/auth/callback` (and `<site>/auth/callback?flow=recovery`) to the redirect URLs.
-4. Copy the project URL and the **publishable** key into `.env.local`, then restart `pnpm dev`.
+1. Create a project at [supabase.com](https://supabase.com) and save its database password somewhere safe.
+2. Copy the project URL and the **publishable** key into `.env.local`. Never use the secret key: these values are visible to everyone.
+3. Log in to the Supabase tool and choose the project. Run these in your own terminal, because they ask questions.
+
+   ```bash
+   pnpm supabase login
+   pnpm supabase link
+   ```
+
+4. Create the tables and access rules, then apply the login settings in `supabase/config.jsonc`. Both show what will change and ask first.
+
+   ```bash
+   pnpm supabase db push --remote
+   pnpm supabase config push
+   ```
+
+5. Check the result, then restart `pnpm dev` and create an account.
+
+   ```bash
+   pnpm supabase:check
+   ```
+
+The check uses the public key only. It confirms that every table exists and that people who aren't logged in can't read any of them.
+
+For a live site, put its address in `supabase/config.jsonc` in place of `http://localhost:3000`, set `NEXT_PUBLIC_SITE_URL`, and use a separate Supabase project from the one you develop with. Supabase's built-in email only sends a few messages an hour, so set up your own SMTP server first.
 
 The migrations also create a private `files` storage bucket for uploads. Row-level security, in the migrations whose names end in `access` or `access_rules`, decides who can read or change data and files. `supabase/tests/` checks those rules against an in-process PostgreSQL as part of `pnpm test`.
 

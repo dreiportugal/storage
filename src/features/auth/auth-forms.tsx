@@ -30,6 +30,8 @@ function explain(error: Failure) {
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "Too many attempts. Wait a few minutes, then try again.";
+    case "reauthentication_needed":
+      return "For your safety, log out first. Then choose Forgot your password? on the login page.";
     case "session_not_found":
       return "This link has expired. Ask for a new one.";
     default:

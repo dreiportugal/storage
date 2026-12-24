@@ -1,0 +1,22 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Only what this app relies on. `supabase config push` leaves everything
+  // that isn't listed here as it is in the project.
+  "project_id": "storage",
+  "auth": {
+    // For a live site, use its address here and in the two lines below.
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": [
+      "http://localhost:3000/auth/callback",
+      "http://localhost:3000/auth/callback?flow=recovery",
+    ],
+    "enable_anonymous_sign_ins": false,
+    // Keep in step with minPassword in src/features/auth/auth-forms.tsx.
+    "minimum_password_length": 8,
+    "email": {
+      "enable_confirmations": true,
+      // Changing a password needs a recent login.
+      "secure_password_change": true,
+    },
+  },
+}

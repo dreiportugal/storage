@@ -1,6 +1,6 @@
-# nextjsprod
+# Storage
 
-A production-ready [Next.js](https://nextjs.org) application: App Router, TypeScript, Tailwind CSS.
+Keep track of anything, in tables you design yourself. Built with [Next.js](https://nextjs.org) (App Router), TypeScript, Tailwind CSS, shadcn/ui and Supabase.
 
 ## Getting started
 
@@ -12,7 +12,20 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. With no Supabase project set up, there is no login, and tables and uploaded files stay in the browser.
+
+## Connecting Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Apply the files in `supabase/migrations/` in order, with `supabase db push` or by pasting each into the SQL editor.
+3. Under Authentication > URL Configuration, set the site URL and add `<site>/auth/callback` (and `<site>/auth/callback?flow=recovery`) to the redirect URLs.
+4. Copy the project URL and the **publishable** key into `.env.local`, then restart `pnpm dev`.
+
+The migrations also create a private `files` storage bucket for uploads. Row-level security, in the migrations whose names end in `access` or `access_rules`, decides who can read or change data and files. `supabase/tests/` checks those rules against an in-process PostgreSQL as part of `pnpm test`.
+
+## Alerts and reminders
+
+Alert rules and reminders are checked by the app while it is open: when it loads, after changes, and every minute. Anything that came due while it was closed appears in the inbox the next time it is opened. Nothing is sent by email or push.
 
 ## Scripts
 
@@ -35,6 +48,10 @@ A pre-commit hook lints and formats staged files.
 
 ```
 src/app/                 Routes, layouts, error pages, robots.txt, sitemap
+src/core/                Data model, values, queries, formulas and button actions, free of framework code
+src/data/                Database connections behind one interface (`store.ts`)
+src/features/            Screens: workspace, tables, column types, views, files, import, search, alerts, login
+supabase/                Database migrations and their tests
 src/app/api/health/      Liveness probe
 src/components/          Shared components
 src/lib/                 Environment, logging, security headers, site details
@@ -46,19 +63,21 @@ Unit tests sit next to the code they cover as `*.test.ts(x)`.
 
 ## Environment variables
 
-| Variable               | Read at | Default                 |
-| ---------------------- | ------- | ----------------------- |
-| `NEXT_PUBLIC_SITE_URL` | Build   | `http://localhost:3000` |
-| `LOG_LEVEL`            | Runtime | `info`                  |
-| `DEPLOYMENT_VERSION`   | Build   | unset                   |
+| Variable                               | Read at | Default                 |
+| -------------------------------------- | ------- | ----------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | Build   | `http://localhost:3000` |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Build   | unset                   |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Build   | unset                   |
+| `LOG_LEVEL`                            | Runtime | `info`                  |
+| `DEPLOYMENT_VERSION`                   | Build   | unset                   |
 
 Add application variables to the schemas in `src/lib/env.ts`; invalid values stop the build or the server's startup. Set `DEPLOYMENT_VERSION` (for example, to the commit SHA) to protect clients from version skew during rolling deployments.
 
 ## Deployment
 
 ```bash
-docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t nextjsprod .
-docker run -p 3000:3000 nextjsprod
+docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t storage .
+docker run -p 3000:3000 storage
 ```
 
 The image runs as a non-root user and has a health check on `/api/health`. Put a reverse proxy or load balancer in front of it for TLS and rate limiting.

@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { getPublicEnv, getServerEnv } from "./env";
+import { getPublicEnv, getServerEnv, getSupabaseConfig } from "./env";
 
 describe("env", () => {
   it("applies defaults", () => {
     expect(getServerEnv({}).LOG_LEVEL).toBe("info");
     expect(getPublicEnv({}).NEXT_PUBLIC_SITE_URL).toBe("http://localhost:3000");
+  });
+
+  it("needs both Supabase variables, and never a secret key", () => {
+    const url = "https://example.supabase.co";
+    expect(getSupabaseConfig({})).toBeNull();
+    expect(getSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: "" })).toBeNull();
+    expect(() => getSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: url })).toThrow(
+      /both Supabase variables/,
+    );
+    expect(() =>
+      getSupabaseConfig({
+        NEXT_PUBLIC_SUPABASE_URL: url,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_x",
+      }),
+    ).toThrow(/secret key/);
   });
 
   it("names the invalid variable", () => {

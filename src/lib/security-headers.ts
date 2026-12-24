@@ -3,7 +3,8 @@
  * injected and inline scripts must be allowed. If you need a strict CSP, see
  * "Content Security Policy" in the README.
  */
-export function securityHeaders(isDev: boolean) {
+export function securityHeaders(isDev: boolean, supabaseUrl?: string) {
+  const supabase = supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : "";
   const csp = [
     "default-src 'self'",
     // React uses eval in development only.
@@ -11,7 +12,7 @@ export function securityHeaders(isDev: boolean) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    `connect-src 'self'${supabase}${isDev ? " ws:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

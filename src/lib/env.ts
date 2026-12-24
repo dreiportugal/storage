@@ -4,9 +4,33 @@ const serverSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
-const publicSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
-});
+// An unset Docker build argument arrives as an empty string.
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    schema.optional(),
+  );
+
+const publicSchema = z
+  .object({
+    NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
+    NEXT_PUBLIC_SUPABASE_URL: optional(z.url({ protocol: /^https?$/ })),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional(
+      // Everyone can read this value, so refuse the key that skips access rules.
+      z
+        .string()
+        .refine((key) => !key.startsWith("sb_secret_"), "This is a secret key"),
+    ),
+  })
+  .refine(
+    (env) =>
+      Boolean(env.NEXT_PUBLIC_SUPABASE_URL) ===
+      Boolean(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+    {
+      path: ["NEXT_PUBLIC_SUPABASE_URL"],
+      message: "Set both Supabase variables, or neither",
+    },
+  );
 
 function parse<T extends z.ZodType>(schema: T, values: unknown): z.output<T> {
   const result = schema.safeParse(values);
@@ -27,7 +51,24 @@ export function getServerEnv(source: Source = process.env) {
 
 /** Inlined at build time. Each variable must be referenced literally here. */
 export function getPublicEnv(
-  source: Source = { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL },
+  source: Source = {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  },
 ) {
   return parse(publicSchema, source);
+}
+
+/** Null when no project is set up; the app then saves in the browser. */
+export function getSupabaseConfig(source?: Source) {
+  const env = getPublicEnv(source);
+  return env.NEXT_PUBLIC_SUPABASE_URL &&
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    ? {
+        url: env.NEXT_PUBLIC_SUPABASE_URL,
+        key: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      }
+    : null;
 }

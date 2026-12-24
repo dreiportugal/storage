@@ -1,26 +1,179 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
+  --radius: 0.5rem;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #14211f;
+  --card: #ffffff;
+  --card-foreground: #14211f;
+  --popover: #ffffff;
+  --popover-foreground: #14211f;
+  --primary: #0e5a43;
+  --primary-foreground: #ffffff;
+  --secondary: #edf1f2;
+  --secondary-foreground: #14211f;
+  --muted: #f3f6f7;
+  --muted-foreground: #56656a;
+  --accent: #e9eef0;
+  --accent-foreground: #14211f;
+  --destructive: #b3261e;
+  --warning: #8a5300;
+  --warning-soft: #fff3d9;
+  --border: #d9e0e2;
+  --input: #c4ced1;
+  --ring: #2f8a6b;
+  --sidebar: #f3f6f7;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #131b1c;
+  --foreground: #e6ecec;
+  --card: #1a2425;
+  --card-foreground: #e6ecec;
+  --popover: #1f2a2b;
+  --popover-foreground: #e6ecec;
+  --primary: #6cc7a4;
+  --primary-foreground: #06281d;
+  --secondary: #263233;
+  --secondary-foreground: #e6ecec;
+  --muted: #1a2425;
+  --muted-foreground: #9dabad;
+  --accent: #283536;
+  --accent-foreground: #e6ecec;
+  --destructive: #f0857b;
+  --warning: #f3c26b;
+  --warning-soft: #3a2d12;
+  --border: #2c3a3c;
+  --input: #405154;
+  --ring: #6cc7a4;
+  --sidebar: #0e1516;
+}
+
+/* Colours a person can pick for a table or a choice. Keys are stored in the
+   database. --bin is the strong tone; --bin-soft sits behind --bin text. */
+[data-bin="green"] {
+  --bin: #1c6b4f;
+  --bin-soft: #dff0e8;
+}
+[data-bin="blue"] {
+  --bin: #1f5fa8;
+  --bin-soft: #e0ecf9;
+}
+[data-bin="violet"] {
+  --bin: #6446a8;
+  --bin-soft: #ebe5f8;
+}
+[data-bin="pink"] {
+  --bin: #a63670;
+  --bin-soft: #f9e2ed;
+}
+[data-bin="red"] {
+  --bin: #ad3530;
+  --bin-soft: #fae3e1;
+}
+[data-bin="orange"] {
+  --bin: #9a4d0b;
+  --bin-soft: #fbe8d8;
+}
+[data-bin="yellow"] {
+  --bin: #7a5c00;
+  --bin-soft: #f8edc4;
+}
+[data-bin="slate"] {
+  --bin: #4a5b61;
+  --bin-soft: #e4eaec;
+}
+.dark [data-bin="green"] {
+  --bin: #7fd0ae;
+  --bin-soft: #17392d;
+}
+.dark [data-bin="blue"] {
+  --bin: #8fbdf0;
+  --bin-soft: #17304e;
+}
+.dark [data-bin="violet"] {
+  --bin: #bda8ee;
+  --bin-soft: #2f2450;
+}
+.dark [data-bin="pink"] {
+  --bin: #ee9dc4;
+  --bin-soft: #481c33;
+}
+.dark [data-bin="red"] {
+  --bin: #f3a19b;
+  --bin-soft: #4a1f1c;
+}
+.dark [data-bin="orange"] {
+  --bin: #f0af7a;
+  --bin-soft: #44260d;
+}
+.dark [data-bin="yellow"] {
+  --bin: #e2c765;
+  --bin-soft: #392d06;
+}
+.dark [data-bin="slate"] {
+  --bin: #b3c2c6;
+  --bin-soft: #2a373a;
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-bin: var(--bin);
+  --color-bin-soft: var(--bin-soft);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
